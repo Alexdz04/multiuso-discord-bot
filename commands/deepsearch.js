@@ -2,7 +2,7 @@ module.exports = {
     name: 'deepsearch',
     description: 'Busca en el historial de los ultimos 7 meses el ultimo mensaje de un usuario',
     async execute(message, args) {
-        // --- 1. ANALISIS DE ARGUMENTOS (sin cambios) ---
+        
         if (!args[0] || !message.mentions.users.first()) {
             return message.channel.send("Menciona a un usuario para iniciar una busqueda profunda. Ejemplo de como: `deepsearch @usuario`");
         }
@@ -32,9 +32,9 @@ module.exports = {
         const channelNames = targetChannels.map(c => c.name).join(', ');
         const searchingMsg = await message.channel.send(`B=) **Iniciando busqueda en los ultimos 7 meses para ${mentionedUser.username} en los canales: ${channelNames}...** Dame un momento`);
 
-        // --- 2. LÓGICA DE BÚSQUEDA EN PARALELO ---
+        
         const sevenMonthsAgo = new Date();
-        sevenMonthsAgo.setDate(sevenMonthsAgo.getDate() - 210); // 7 meses = ~210 dias
+        sevenMonthsAgo.setDate(sevenMonthsAgo.getDate() - 210); 
 
         const searchPromises = targetChannels.map(channel => 
             new Promise(async (resolve) => {
@@ -73,7 +73,6 @@ module.exports = {
             .filter(msg => msg !== null)
             .sort((a, b) => b.createdAt - a.createdAt)[0];
 
-        // --- 3. RESULTADOS (sin cambios) ---
         if (lastMessage) {
             const lastActiveDate = lastMessage.createdAt;
             await searchingMsg.edit(`✅ **Busqueda terminada** El ultimo mensaje de **${mentionedUser.username}** en los ultimos 7 meses fue el **${lastActiveDate.toLocaleString('es-ES', { timeZone: 'America/New_York' })}** en el canal #${lastMessage.channel.name}`);
