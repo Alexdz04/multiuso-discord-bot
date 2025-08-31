@@ -1,18 +1,36 @@
 module.exports = {
     name: 'status',
-    description: "Checks when all users were seen last",
-    execute(message, list, timeList) {
-        message.channel.send('**Heres a list of all users and when they were last seen**');
-        console.log('**Heres a list of all users and when they were last seen**');
-        let text = [];
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].nickname === null) {
-                text.push(timeList[i] + " - " + list[i].user.username);
+    description: "Muestra el estado actual de todos los usuarios en el servidor",
+    async execute(message, list, timeList) { 
+        try {
+            const members = await message.guild.members.fetch();
+            
+            let statusList = [];
+            const statusMap = {
+                online: '🟢',
+                idle: '🟠',
+                dnd: '🔴',
+                offline: '⚪'
+            };
+
+            members.forEach(member => {
+                const status = member.presence?.status || 'offline';
+                const icon = statusMap[status];
+                const displayName = member.nickname || member.user.username;
+                statusList.push(`${icon} - ${displayName}`);
+            });
+
+            message.channel.send("Esta es una lista del estado actual de todos los usuarios:");
+
+            if (statusList.length > 0) {
+                 
+                message.channel.send("```\n" + statusList.join('\n') + "\n```");
             } else {
-                text.push(timeList[i] + " - " + list[i].nickname);
+                message.channel.send("No se pudo encontrar a ningun usuario");
             }
+        } catch (error) {
+            console.error("Error en el comando status:", error);
+            message.channel.send("Hubo un error al intentar obtener la lista de miembros");
         }
-        message.channel.send(text);
-        console.log(text);
     }
 }

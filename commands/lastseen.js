@@ -1,20 +1,32 @@
 module.exports = {
     name: 'lastseen',
-    description: "Checks when offline users were seen last",
-    execute(message, list, timeList) {
-        message.channel.send('**Heres when all offline users were last seen**');
-        console.log('**Heres when all offline users were last seen**');
-        let text = [];
-        for (let i = 0; i < list.length; i++) {
-            if (timeList[i].includes(":white_circle:")) {
-                if (list[i].nickname === null) {
-                    text.push(timeList[i] + " - " + list[i].user.username);
-                } else {
-                    text.push(timeList[i] + " - " + list[i].nickname);
+    description: "Muestra todos los usuarios que estan actualmente desconectados",
+    async execute(message, list, timeList) { 
+        try {
+           
+            const members = await message.guild.members.fetch();
+            
+            let offlineList = [];
+            
+            members.forEach(member => {
+                
+                if (!member.presence || member.presence.status === "offline") {
+                    const displayName = member.nickname || member.user.username;
+                    offlineList.push(`⚪ - ${displayName}`);
                 }
+            });
+
+            message.channel.send("Estos son los usuarios que estan desconectados actualmente:");
+
+            if (offlineList.length > 0) {
+                
+                message.channel.send("```\n" + offlineList.join('\n') + "\n```");
+            } else {
+                message.channel.send("Parece que todo el mundo esta en linea!");
             }
+        } catch (error) {
+            console.error("Error en el comando lastseen:", error);
+            message.channel.send("Hubo un error al intentar obtener la lista de miembros");
         }
-        message.channel.send(text);
-        console.log(text);
     }
 }
