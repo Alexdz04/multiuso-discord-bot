@@ -97,6 +97,10 @@ client.on("presenceUpdate", (oldPresence, newPresence) => {
             lastOnline: new Date().toISOString(),
             username: user.username,
         };
+
+        console.log(
+            `Presencia actualizada para: ${user.username}. Estado: ${status}`,
+        );
         savePresence();
     }
 });
@@ -151,7 +155,6 @@ client.on("rateLimit", (rateLimitInfo) => {
     console.log(`- Ruta: ${rateLimitInfo.route}`);
 });
 
-// --- Servidor Web para Mantener el Bot Activo 24/7 ---
 app.get("/", (req, res) => {
     res.send("Bot is running!");
 });
