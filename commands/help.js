@@ -1,13 +1,31 @@
 module.exports = {
-    name: 'help',
-    description: "Figure out what you're doing",
+    name: "help",
+    description: "Muestra todos los comandos disponibles",
     execute(message) {
         let text = [];
-        text.push("**`ping** - Check responsiveness of server");
-        text.push("**`status** - Shows current status of all users on the server");
-        text.push("**`lastseen** - Shows when offline users were last online");
-        text.push("**`checkuser 'argument' ** - Shows when specified user was last online");
-        message.channel.send(text);
-        console.log(text);
-    }
-}
+        text.push("**`ping** - para ver si el bot esta funcionando");
+        text.push(
+            "**`status** - muestra el estado actual de todos en el server",
+        );
+        text.push(
+            "**`lastseen** - muestra una lista de todos los usuarios que estan desconectados",
+        );
+        text.push(
+            "**`checkuser @usuario** - muestra el estado actual de un usuario especifico",
+        );
+        text.push(
+            "**`lastonline @usuario** - muestra la ultima vez que un usuario estuvo en linea en Discord, esto segun los datos guardados",
+        );
+        text.push(
+            "**`lastactive @usuario** - muestra la ultima interaccion de un usuario en el server, esta es una respuesta mas instantanea, porque busca si esta la base de datos",
+        );
+        text.push(
+            "**`deepsearch @usuario en #insertacanal** - busca el ultimo mensaje de un usuario en los ultimos 7 meses, es una busqueda un poco mas lenta, por si la persona no aparece con lastactive",
+        );
+        text.push(
+            "**`audit-channels #insertacanal** - audita canales para actualizar la base de datos de actividad de todos los miembros, el proceso puede ser lento o rapido depende que tan grande sea el server",
+        );
+
+        message.channel.send(text.join("\n"));
+    },
+};

@@ -1,32 +1,47 @@
-const fs = require('fs');
+const fs = require("fs");
 
 module.exports = {
-    name: 'audit-channels',
-    description: 'Audita canales y crea un reporte completo de actividad de todos los miembros del server',
+    name: "audit-channels",
+    description:
+        "Audita canales y crea un reporte completo de actividad de todos los miembros del server",
     async execute(message, args, userActivity) {
         const channelMentions = message.mentions.channels;
         if (channelMentions.size === 0) {
-            return message.channel.send("Debes mencionar al menos un canal para auditar. Ejemplo: `audit-channels #canal1 #canal2`");
+            return message.channel.send(
+                "Debes mencionar al menos un canal para auditar. Ejemplo: `audit-channels #canal1 #canal2`",
+            );
         }
 
-        const targetChannels = channelMentions.filter(c => c.type === 'text' && c.permissionsFor(message.guild.me).has('READ_MESSAGE_HISTORY')).array();
+        const targetChannels = channelMentions
+            .filter(
+                (c) =>
+                    c.type === "text" &&
+                    c
+                        .permissionsFor(message.guild.me)
+                        .has("READ_MESSAGE_HISTORY"),
+            )
+            .array();
         if (targetChannels.length === 0) {
-            return message.channel.send("No mencionaste ningun canal de texto valido para auditar");
+            return message.channel.send(
+                "No mencionaste ningun canal de texto valido para auditar",
+            );
         }
 
         const sevenMonthsAgo = new Date();
-        sevenMonthsAgo.setDate(sevenMonthsAgo.getDate() - 210); 
+        sevenMonthsAgo.setDate(sevenMonthsAgo.getDate() - 210);
 
-        await message.channel.send(`**Iniciando escaneo masiva...** Este proceso puede que tarde mucho tiempo :'v, voy a avisar cuando termine`);
+        await message.channel.send(
+            `**Iniciando escaneo masivo...** Este proceso puede que tarde un tiempo :'v, voy a avisar cuando termine`,
+        );
 
         const allMembers = await message.guild.members.fetch();
-        
-        allMembers.forEach(member => {
+
+        allMembers.forEach((member) => {
             const existingData = userActivity[member.id];
             if (!existingData) {
-                 userActivity[member.id] = {
+                userActivity[member.id] = {
                     lastActive: "Aun no encontrado en el chat",
-                    username: member.user.username
+                    username: member.user.username,
                 };
             }
         });
@@ -54,10 +69,15 @@ module.exports = {
 
                         totalMessagesScanned++;
                         const existingData = userActivity[msg.author.id];
-                        if (!existingData || existingData.lastActive === "Aun no encontrado en el chat" || new Date(existingData.lastActive) < msg.createdAt) {
+                        if (
+                            !existingData ||
+                            existingData.lastActive ===
+                                "Aun no encontrado en el chat" ||
+                            new Date(existingData.lastActive) < msg.createdAt
+                        ) {
                             userActivity[msg.author.id] = {
                                 lastActive: msg.createdAt.toISOString(),
-                                username: msg.author.username
+                                username: msg.author.username,
                             };
                             if (!updatedUserIds.has(msg.author.id)) {
                                 usersUpdated++;
@@ -67,16 +87,28 @@ module.exports = {
                     }
                     lastId = messages.last().id;
                 } catch (err) {
-                    console.log(`Error auditando el canal ${channel.name}: ${err.message}`);
-                    break; 
+                    console.log(
+                        `Error auditando el canal ${channel.name}: ${err.message}`,
+                    );
+                    break;
                 }
             }
         }
-        
-        fs.writeFile('./userActivity.json', JSON.stringify(userActivity, null, 2), (err) => {
-            if (err) console.error("Error al guardar la actividad del usuario:", err);
-        });
 
-        await message.channel.send(`**Se termino el escaneo** Se escanearon ${totalMessagesScanned} mensajes. La base de datos ahora ya tiene a todos los ${allMembers.size} miembros del server, Se encontro actividad reciente de ${usersUpdated} personas`);
-    }
+        fs.writeFile(
+            "./userActivity.json",
+            JSON.stringify(userActivity, null, 2),
+            (err) => {
+                if (err)
+                    console.error(
+                        "Error al guardar la actividad del usuario:",
+                        err,
+                    );
+            },
+        );
+
+        await message.channel.send(
+            `**Se termino el escaneo** Se escanearon ${totalMessagesScanned} mensajes. La base de datos ahora ya tiene a todos los ${allMembers.size} miembros del server, Se encontro actividad en los ultimos 7 meses de ${usersUpdated} personas`,
+        );
+    },
 };
